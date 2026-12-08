@@ -29,6 +29,20 @@ jobs:
           cp /tmp/pubspec.yaml.bak pubspec.yaml
           rm -rf test
 
+      - name: Allow newer Android SDK
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/sdk36.gradle <<'EOF'
+          allprojects {
+              afterEvaluate { p ->
+                  if (p.hasProperty('android')) {
+                      p.android.compileSdkVersion 36
+                  }
+              }
+          }
+          EOF
+          echo "android.suppressUnsupportedCompileSdk=36" >> android/gradle.properties
+
       - run: flutter pub get
 
       - run: flutter build apk --release
